@@ -1,0 +1,7 @@
+econ:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('ECON_DB_PATH', '../data/econ.duckdb') }}"
+      threads: 4

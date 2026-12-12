@@ -1,0 +1,40 @@
+[project]
+name = "econ-platform"
+version = "0.1.0"
+description = "Projeto de estudos: plataforma de dados ponta a ponta com indicadores econômicos do Banco Central"
+requires-python = ">=3.11"
+dependencies = [
+  "dagster>=1.9",
+  "dagster-dbt>=0.25",
+  "dagster-webserver>=1.9",
+  "dbt-duckdb>=1.9",
+  "duckdb>=1.1",
+  "requests>=2.31",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+econ = "econ_platform.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/econ_platform"]
+
+[tool.dagster]
+module_name = "econ_platform.definitions"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

@@ -1,0 +1,7 @@
+version: 2
+seeds:
+  - name: series
+    description: Catálogo das séries do Banco Central usadas, com a faixa de valores plausíveis.
+    columns:
+      - name: serie_id
+        tests: [unique, not_null]

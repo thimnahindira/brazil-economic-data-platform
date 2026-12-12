@@ -1,0 +1,6 @@
+serie_id,nome,descricao,unidade,frequencia,valor_min,valor_max
+432,selic_meta,Meta da taxa Selic definida pelo Copom,% a.a.,diaria,0,30
+12,cdi,Taxa DI (CDI) diária,% a.d.,diaria,0,0.2
+1,dolar_venda,Dólar comercial (venda),R$,diaria,1,15
+433,ipca,IPCA - variação mensal,% a.m.,mensal,-3,5
+24369,desocupacao,Taxa de desocupação (PNAD Contínua),%,mensal,0,30

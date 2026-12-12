@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: stg_bcb__observacoes
+    description: Observações das séries do BC com o nome da série.
+    columns:
+      - name: observacao_id
+        tests: [unique, not_null]
+      - name: serie
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [selic_meta, cdi, dolar_venda, ipca, desocupacao]
+      - name: valor
+        tests:
+          - valor_dentro_da_faixa

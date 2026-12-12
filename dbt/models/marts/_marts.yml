@@ -1,0 +1,61 @@
+version: 2
+
+models:
+  - name: fct_indicadores_mensais
+    description: >
+      Painel mensal com Selic, CDI, IPCA (mês e 12 meses), juro real ex-post em 12 meses,
+      dólar e desocupação. Uma linha por mês fechado.
+    config:
+      contract: {enforced: true}
+    columns:
+      - name: mes
+        data_type: date
+        description: Primeiro dia do mês.
+        constraints: [{type: not_null}]
+        tests: [unique]
+      - name: selic_meta_fim_mes
+        data_type: double
+        description: Meta Selic vigente no último dia útil do mês (% a.a.).
+      - name: cdi_mes
+        data_type: double
+        description: CDI acumulado no mês (%).
+      - name: ipca_mes
+        data_type: double
+        description: IPCA do mês (%).
+      - name: ipca_12m
+        data_type: double
+        description: IPCA acumulado em 12 meses (%). Nulo sem 12 meses de histórico.
+      - name: cdi_12m
+        data_type: double
+        description: CDI acumulado em 12 meses (%).
+      - name: juro_real_12m
+        data_type: double
+        description: "Juro real ex-post: (1 + CDI 12m) / (1 + IPCA 12m) - 1, em %."
+      - name: dolar_medio
+        data_type: double
+        description: Média do dólar de venda no mês (R$).
+      - name: dolar_variacao_mes
+        data_type: double
+        description: Variação do dólar entre o fim do mês anterior e o fim deste mês (%).
+      - name: desocupacao
+        data_type: double
+        description: Taxa de desocupação divulgada para o mês (%).
+      - name: dias_uteis_cdi
+        data_type: bigint
+        description: Dias com CDI no mês. Ajuda a detectar mês com dado faltando.
+        tests:
+          - dbt_expectations_like_between:
+              arguments:
+                min_value: 15
+                max_value: 23
+
+  - name: fct_ciclos_selic
+    description: Cada decisão do Copom que mudou a meta Selic.
+    columns:
+      - name: data_mudanca
+        tests: [unique, not_null]
+      - name: direcao
+        tests:
+          - accepted_values:
+              arguments:
+                values: [alta, corte]

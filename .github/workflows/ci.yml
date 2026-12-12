@@ -1,0 +1,50 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 13 * * 1"   # toda segunda: roda contra a API real do Banco Central
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check . && ruff format --check .
+      - name: Testes (inclui dbt build com dados sintéticos)
+        run: pytest -q
+      - name: Definições do Dagster carregam
+        run: |
+          cd dbt && dbt parse --profiles-dir . -q && cd ..
+          dagster definitions validate -m econ_platform.definitions
+
+  pipeline-real:
+    # Pipeline completo com dados reais do BC: ingestão, dbt build e freshness.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-latest
+    # A API do BC às vezes recusa conexões vindas de fora do Brasil (os runners do GitHub
+    # ficam nos EUA). Se isso acontecer, o job aparece com aviso sem derrubar o CI.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: make pipeline SOURCE=api
+      - run: make freshness
+      - name: Exportar o painel mensal
+        run: python -c "import duckdb; duckdb.connect('data/econ.duckdb').sql(\"COPY marts.fct_indicadores_mensais TO 'painel_mensal.csv' (HEADER)\")"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: painel-mensal
+          path: painel_mensal.csv

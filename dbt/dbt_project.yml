@@ -1,0 +1,26 @@
+name: econ
+version: "1.0.0"
+profile: econ
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+models:
+  econ:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts
+
+seeds:
+  econ:
+    +schema: ref
+
+flags:
+  send_anonymous_usage_stats: false
